@@ -1,50 +1,58 @@
-
 # BuildGuard AI
 
-## Overview
+**Early CI workflow failure-risk decision support** · reproducible semester research prototype
 
-BuildGuard AI is a context-aware machine learning project
-for early prediction of Continuous Integration (CI)
-workflow failures.
+BuildGuard estimates the likelihood of workflow failure using information that exists when a GitHub Actions run is created. It complements (never replaces) CI. The model is not a source-code correctness checker.
 
-The project investigates whether historical workflow data,
-repository characteristics, and source-code analysis can
-provide reliable early warnings of potential CI failures.
+## Quick start (Windows PowerShell)
 
-## Problem
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest -q
+python app.py
+```
 
-CI workflows may require significant execution time before
-developers discover failures caused by software defects,
-dependencies, configurations, or integration problems.
+Open http://127.0.0.1:5000. The application accepts individual inputs, CSV uploads and JSON requests at `POST /api/predict`. A pre-trained artifact and example inputs are included. Risk scores are uncalibrated, not probabilities. Never use them to skip tests or auto-block developers.
 
-BuildGuard aims to provide earlier risk assessments without
-replacing existing automated testing systems.
+To reproduce the entire experiment from the **bundled, fixed raw snapshot**:
 
-## Objectives
+```powershell
+python -m src.train
+python -m pytest -q
+python app.py
+```
 
-- Predict CI workflow success or failure.
-- Compare classical machine learning classifiers.
-- Investigate meaningful feature engineering techniques.
-- Evaluate the contribution of source-code analysis.
-- Assess model generalization and robustness.
-- Develop a reproducible end-to-end ML system.
+The pipeline writes deterministic split records, tuning logs, controlled experiments, frozen selection, held-out metrics, robustness tests and a model to `results/` and `models/`. Timings may differ across systems. The saved artifact is trusted only if obtained from this project; joblib files are executable serialization.
 
-## Methodology
+## Dataset
 
-The project follows the CRISP-DM methodology:
+Direct public GitHub Actions API collection, 20 Dec 2026: 5,701 raw workflow runs from 12 repositories, 2,919 eligible first-attempt completed success/failure push/pull-request runs. The fixed CSV and source URLs/hash are in `data/raw/`. No credentials, raw commit messages or author details are retained. Original data remains unchanged. Public source access does not establish a blanket redistribution license: confirm repository/platform terms before publicly republishing the snapshot. The CSV is provided for this private academic project.
 
-1. Business Understanding
-2. Data Understanding
-3. Data Preparation
-4. Modeling
-5. Evaluation
-6. Deployment
+The previously shortlisted GADFPD archive (doi:10.17632/mggwn7rj9f.1) could not be downloaded (HTTP 403); we collected real workflow data instead. Actual Git diff/AST features were not available in this snapshot and are a future research extension, not a completed experiment.
 
-## Current Status
+To collect a *new* snapshot (not required for reproducibility), use `python scripts/collect.py --pages 5 --output data/raw/new_runs.csv`. It uses curl and optional GITHUB_TOKEN environment variable; observe API limits. Do not overwrite the bundled snapshot.
 
-Phase 1: Business Understanding and Research Planning.
+## Modules
 
-## Long-Term Vision
+- `src/data.py`: point-in-time history, 20 input features, temporal split/purge.
+- `src/scratch_tree.py`: NumPy binary Gini CART.
+- `src/train.py`: six classical models, two baselines, CV, feature/scaling experiments, final evaluation.
+- `app.py`, `templates/`: local Flask application and REST endpoint.
+- `tests/`: correctness, split integrity and app tests.
+- `docs/`: data dictionary, decision log, experiment and contribution disclosure.
+- `reports/`: technical report.
+- `results/`: real measured outputs; not illustrative numbers.
+- `.github/workflows/ci.yml`: automated tests on push/pull request.
 
-Develop an intelligent software reliability platform
-integrated with modern CI/CD systems.
+## Scope and results
+
+SVM selected on validation error cost (5 units/missed failure, 1/false alert; illustrative costs). Test: recall 0.757, precision 0.340, F1 0.469, ROC-AUC 0.742, AP 0.494; 106 TP, 34 FN, 206 FP, 238 TN. The historical-rate baseline reached lower test cost (323 vs 376), so independent additional validation is needed before deployment. Do not select a replacement based on test results alone. See the report for complete comparisons.
+
+## Reproducibility and integrity
+
+A local Git history is packaged in the ZIP. It was created in the assisted workspace, not your remote GitHub repository. To integrate with your existing private repository, copy files (excluding .git) into your local clone and make a genuine commit. Do not overwrite existing documentation without review. The complete history is also available as `buildguard_history.bundle` in the delivery package.
+
+AI assistance was used for implementation, analysis and drafting. Students must verify, explain and modify code independently and complete the individual contribution statement truthfully before submission. No claim that student-authored coding took place in this workspace.
+

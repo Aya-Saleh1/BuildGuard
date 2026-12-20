@@ -1,0 +1,58 @@
+{
+  "best_overall_validation": "SVM",
+  "best_ml": "SVM",
+  "threshold": 0.47358406433724726,
+  "params": {
+    "KNN": {
+      "model__n_neighbors": 3,
+      "model__weights": "uniform"
+    },
+    "Naive Bayes": {
+      "model__var_smoothing": 0.001
+    },
+    "Logistic Regression": {
+      "model__C": 0.5,
+      "model__class_weight": null
+    },
+    "Decision Tree": {
+      "model__max_depth": 5,
+      "model__min_samples_leaf": 20
+    },
+    "Random Forest": {
+      "model__class_weight": "balanced",
+      "model__max_depth": null,
+      "model__min_samples_leaf": 3
+    },
+    "SVM": {
+      "model__C": 1,
+      "model__class_weight": "balanced"
+    }
+  },
+  "features": [
+    "workflow_prior_count",
+    "workflow_failure_rate",
+    "workflow_recent_failure_rate",
+    "workflow_previous_failed",
+    "workflow_failure_streak",
+    "hours_since_workflow_completion",
+    "repo_prior_count",
+    "repo_failure_rate",
+    "repo_recent_failure_rate",
+    "event",
+    "branch_kind",
+    "is_fork",
+    "run_number",
+    "message_length",
+    "message_words",
+    "commit_age_hours",
+    "hour_sin",
+    "hour_cos",
+    "weekday",
+    "workflow_kind"
+  ],
+  "cost_fn": 5,
+  "cost_fp": 1,
+  "seed": 42,
+  "prevalence": 0.1877962085308057,
+  "score_note": "Uncalibrated score, not reliable probability. SVM decision scores are sigmoid-rescaled."
+}
