@@ -24,3 +24,26 @@ def test_app():
     assert r.status_code==200 and 0<=r.json[0]['failure_risk_score']<=1
     assert client.post('/api/predict',json={'wrong':1}).status_code==400
     assert client.post('/predict',data=DEFAULTS).status_code==200
+
+def test_six_models_and_csv():
+    from app import app, BUNDLE, DEFAULTS
+    import io
+    client=app.test_client()
+    assert len(BUNDLE['models'])==6
+    for name in BUNDLE['models']:
+        r=client.post('/api/predict',query_string={'model':name},json=DEFAULTS).get_json()[0]
+        assert r['model']==name
+        assert r['predicted_class']==int(r['failure_risk_score']>=r['threshold'])
+        assert r['prediction']==['Success','Failure'][r['predicted_class']]
+        page=client.post('/predict',data=dict(DEFAULTS,model=name))
+        assert ('Class '+str(r['predicted_class'])).encode() in page.data
+    csv=client.post('/batch',data={'csv':(io.BytesIO(client.get('/example').data),'sample.csv')})
+    assert csv.status_code==200 and b'predicted_class' in csv.data
+    assert client.post('/api/predict',json=dict(DEFAULTS,prior_failures=99999)).status_code==400
+
+def test_replay():
+    from app import predictions,ROOT
+    data=pd.read_csv(ROOT/'results/test_manifest.csv')
+    expected=pd.read_csv(ROOT/'results/test_predictions.csv')
+    assert set(expected.prediction)=={0,1}
+    np.testing.assert_array_equal(predictions(data).predicted_class,expected.prediction)

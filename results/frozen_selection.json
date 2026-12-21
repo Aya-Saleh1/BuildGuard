@@ -1,54 +1,44 @@
 {
   "best_overall_validation": "SVM",
   "best_ml": "SVM",
-  "threshold": 0.47358406433724726,
+  "threshold": 0.3072057991464274,
   "params": {
     "KNN": {
-      "model__n_neighbors": 3,
-      "model__weights": "uniform"
+      "model__n_neighbors": 31,
+      "model__weights": "distance"
     },
     "Naive Bayes": {
       "model__var_smoothing": 0.001
     },
     "Logistic Regression": {
-      "model__C": 0.5,
-      "model__class_weight": null
+      "model__C": 0.05,
+      "model__class_weight": "balanced"
     },
     "Decision Tree": {
-      "model__max_depth": 5,
-      "model__min_samples_leaf": 20
+      "model__max_depth": 2,
+      "model__min_samples_leaf": 5
     },
     "Random Forest": {
       "model__class_weight": "balanced",
-      "model__max_depth": null,
+      "model__max_depth": 10,
       "model__min_samples_leaf": 3
     },
     "SVM": {
-      "model__C": 1,
+      "model__C": 10,
       "model__class_weight": "balanced"
     }
   },
   "features": [
-    "workflow_prior_count",
-    "workflow_failure_rate",
-    "workflow_recent_failure_rate",
-    "workflow_previous_failed",
-    "workflow_failure_streak",
-    "hours_since_workflow_completion",
-    "repo_prior_count",
-    "repo_failure_rate",
-    "repo_recent_failure_rate",
+    "prior_runs",
+    "prior_failures",
+    "last_failed",
     "event",
     "branch_kind",
+    "workflow_kind",
     "is_fork",
-    "run_number",
-    "message_length",
     "message_words",
-    "commit_age_hours",
-    "hour_sin",
-    "hour_cos",
-    "weekday",
-    "workflow_kind"
+    "hour",
+    "weekday"
   ],
   "cost_fn": 5,
   "cost_fp": 1,

@@ -94,7 +94,7 @@ def main():
     prevalence=float(tr.y.mean())
     def base(name,x):
         if name=='Majority':return np.full(len(x),prevalence)
-        return x.workflow_failure_rate.fillna(prevalence).to_numpy()
+        return (x.prior_failures/x.prior_runs.replace(0,np.nan)).fillna(prevalence).to_numpy()
     for name in ['Majority','Historical rate']:
         s=base(name,va);t=.5 if name=='Majority' else choose(va.y.to_numpy(),s)
         validation.append(dict(model=name,**metrics(va.y,s,t),cv_ap=np.nan))
@@ -127,7 +127,7 @@ def main():
     # Freeze before test evaluation.
     frozen={'best_overall_validation':str(winner.model),'best_ml':modelname,'threshold':threshold,'params':params,'features':FEATURES,'cost_fn':COST_FN,'cost_fp':COST_FP,'seed':SEED,'prevalence':prevalence,'score_note':'Uncalibrated score, not reliable probability. SVM decision scores are sigmoid-rescaled.'}
     (OUT/'frozen_selection.json').write_text(json.dumps(frozen,indent=2))
-    joblib.dump({'pipeline':chosen,**frozen},MODELS/'buildguard.joblib')
+    joblib.dump({'models':models,'thresholds':dict(zip(vdf.model,vdf.threshold)),'pipeline':chosen,**frozen},MODELS/'buildguard.joblib')
     tests=[];predrows=[]
     for name in vdf.model:
         t=float(vdf.loc[vdf.model==name,'threshold'].iloc[0]);s=score(models[name],te[FEATURES]) if name in models else base(name,te)
@@ -142,11 +142,12 @@ def main():
     for c in NUM:x.loc[rng.random(len(x))<.2,c]=np.nan
     variants['20% numeric missing']=x
     x=te[FEATURES].copy()
-    for c in ['message_length','message_words','commit_age_hours','run_number']:
+    for c in ['message_words','prior_runs']:
         x[c]=x[c]*(1+rng.normal(0,.25,len(x)));x[c]=x[c].clip(lower=0)
+    x['prior_runs']=np.maximum(x.prior_runs.round(),x.prior_failures);x['message_words']=x.message_words.round()
     variants['25% multiplicative noise']=x
     x=te[FEATURES].copy(); x['workflow_kind']='unseen_category';x['branch_kind']='unseen_branch';variants['unseen categories']=x
-    x=te[FEATURES].copy();x[HISTORY]=np.nan;x[['workflow_prior_count','repo_prior_count','workflow_failure_streak']]=0;variants['cold start: no history']=x
+    x=te[FEATURES].copy();x[HISTORY]=np.nan;x[['prior_runs','prior_failures']]=0;variants['cold start: no history']=x
     for name,x in variants.items():rob.append(dict(scenario=name,**metrics(te.y,score(chosen,x),threshold)))
     save(pd.DataFrame(rob),'robustness.csv')
     # Natural shift diagnostic by repository (not a held-out-repository claim).

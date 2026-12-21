@@ -7,8 +7,8 @@ BuildGuard estimates the likelihood of workflow failure using information that e
 ## Quick start (Windows PowerShell)
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+py -3.12 -m venv .venv312
+.\.venv312\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m pytest -q
 python app.py
@@ -36,7 +36,7 @@ To collect a *new* snapshot (not required for reproducibility), use `python scri
 
 ## Modules
 
-- `src/data.py`: point-in-time history, 20 input features, temporal split/purge.
+- `src/data.py`: point-in-time history, 10 input features, temporal split/purge.
 - `src/scratch_tree.py`: NumPy binary Gini CART.
 - `src/train.py`: six classical models, two baselines, CV, feature/scaling experiments, final evaluation.
 - `app.py`, `templates/`: local Flask application and REST endpoint.
@@ -48,7 +48,9 @@ To collect a *new* snapshot (not required for reproducibility), use `python scri
 
 ## Scope and results
 
-SVM selected on validation error cost (5 units/missed failure, 1/false alert; illustrative costs). Test: recall 0.757, precision 0.340, F1 0.469, ROC-AUC 0.742, AP 0.494; 106 TP, 34 FN, 206 FP, 238 TN. The historical-rate baseline reached lower test cost (323 vs 376), so independent additional validation is needed before deployment. Do not select a replacement based on test results alone. See the report for complete comparisons.
+SVM selected on validation error cost (5 units/missed failure, 1/false alert; illustrative costs). Test recall 0.786, precision 0.238, F1 0.365, ROC-AUC 0.522. SVM cost 502 versus historical baseline 323. Prior release used this same test period. See docs/checklist.md.
+
+Select any of six classifiers. Score at or above the model threshold gives Failure (1), otherwise Success (0). Default SVM example CSV rows 1 and 2 illustrate Failure and Success. For the API use POST /api/predict?model=KNN with one input record or an array. Regenerate the snapshot-specific PDF with python scripts/make_report.py. Its commentary is written for this dataset and must be updated if experiments change.
 
 ## Reproducibility and integrity
 

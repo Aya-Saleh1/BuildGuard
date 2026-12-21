@@ -6,8 +6,6 @@ Run: 2026-12-20, seed 42; fixed raw snapshot hash in audit and acquisition manif
 - Development: initially a ColumnTransformer parenthesis caused SyntaxError; corrected before any training.
 - Tuning: all candidate configurations and CV scores retained in results/tuning_log.csv, including unsuccessful trials (low AP or high train/validation gap).
 - Evaluated scaled/unscaled KNN and SVM; feature groups history only, metadata only, all raw features, and top 10 transformed features. Kept same training/validation rows and tuned full-model parameters for controlled isolation.
-- Hyperparameter complexity: KNN k=1 memorized training labels; large k lost failure recall at default threshold. Deep tree memorized training; shallow trees underfit.
-- Final held-out comparisons: frozen SVM chosen on validation, NOT switched following test. Majority and historical-rate baseline results retained. Historical baseline had lower test cost; future validation needed before rollout.
-- Robustness: random missing numeric fields, noise, novel categories and no-history simulation. No claim of natural cross-project generalization.
-- Scratch: same preprocessing, depth and min-leaf settings as sklearn counterpart; exact validation prediction agreement in this run.
-- App: pytest local smoke tests, individual and API inputs. No deployed GitHub integration.
+- KNN k=1 training F1 0.966 vs validation 0.369. At k=151 validation F1 fell to zero.
+- Ten simple inputs replace twenty. SVM validation cost 332 at 0.307206. Test cost 502 versus 323 for historical rate. The original test period was reused. Selection uses validation only.
+- Five local tests passed, including replay of 584 records and six classifier checks.
